@@ -27,6 +27,7 @@ struct Activity: Codable, Identifiable {
     var title: String
     var time: Date
     var detail: String?
+    var category: String?
     var targets: [String]?
 
     var day: String { formatted("M월 d일 (E)") }
