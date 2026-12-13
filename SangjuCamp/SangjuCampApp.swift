@@ -86,7 +86,7 @@ struct CampTabs: View {
         TabView {
             Tab("출결 관리", systemImage: "checklist") {
                 NavigationStack {
-                    List {}.navigationTitle("출결 관리")
+                    AttendanceView()
                 }
             }
             Tab("명단", systemImage: "person.2") {
