@@ -91,7 +91,7 @@ struct CampTabs: View {
             }
             Tab("명단", systemImage: "person.2") {
                 NavigationStack {
-                    List {}.navigationTitle("명단")
+                    DirectoryView()
                 }
             }
             Tab("캠프 정보", systemImage: "calendar") {
