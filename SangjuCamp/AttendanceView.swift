@@ -1,14 +1,13 @@
 import SwiftUI
 
 private enum AttendanceFilter: String, CaseIterable {
-    case all = "전체", pending = "미확인", checked = "완료", exception = "기타"
+    case all = "전체", pending = "미확인", checked = "완료"
 
     func includes(_ state: CheckState) -> Bool {
         switch self {
         case .all: true
         case .pending: state.needsCheck
         case .checked: state == .present
-        case .exception: state == .absent || state == .separate
         }
     }
 }
