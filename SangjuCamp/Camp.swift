@@ -71,6 +71,21 @@ struct Camp: Codable {
     var activities: [Activity]
     var marks: [String: [String: Mark]] = [:]
     var closed: [String: Date] = [:]
+    // Optional so records saved before event notes were added still decode.
+    var sessionNotes: [String: String]?
+
+    func activities(on date: Date) -> [Activity] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Seoul") ?? .current
+        return activities.filter { calendar.isDate($0.time, inSameDayAs: date) }
+    }
+
+    mutating func setSessionNote(_ note: String, for id: String) {
+        var notes = sessionNotes ?? [:]
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        notes[id] = trimmed.isEmpty ? nil : trimmed
+        sessionNotes = notes
+    }
 
     // 가져온 파일에서는 명단과 일정만 받는다. 출결은 기기에서 새로 확인한다.
     private struct ImportFile: Decodable {

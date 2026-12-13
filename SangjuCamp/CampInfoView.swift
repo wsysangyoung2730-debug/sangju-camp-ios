@@ -5,12 +5,26 @@ struct CampInfoView: View {
     @State private var selection: String?
 
     var body: some View {
+        TimelineView(.everyMinute) { context in
+            schedule(at: context.date)
+        }
+        .navigationTitle("캠프 정보")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { DataSettings() } label: { Label("데이터 관리", systemImage: "gearshape") }
+            }
+        }
+    }
+
+    private func schedule(at date: Date) -> some View {
         List {
             if let camp = store.camp {
                 let days = camp.activities.reduce(into: [String]()) { days, activity in
                     if !days.contains(activity.day) { days.append(activity.day) }
                 }
-                let day = selection ?? closestDay(camp.activities)
+                let today = camp.activities(on: date)
+                let day = selection ?? today.first?.day ?? days.first ?? ""
+                let currentID = today.last { $0.time <= date }?.id
                 Section(camp.title) {
                     NavigationLink { EmergencyContacts() } label: {
                         Label("비상연락망", systemImage: "phone")
@@ -42,35 +56,29 @@ struct CampInfoView: View {
                         .pickerStyle(.segmented)
 
                         ForEach(camp.activities.filter { $0.day == day }) { item in
-                            ScheduleRow(item: item)
+                            ScheduleRow(item: item, isCurrent: item.id == currentID)
                         }
                     }
                 }
             }
         }
-        .navigationTitle("캠프 정보")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { DataSettings() } label: { Label("데이터 관리", systemImage: "gearshape") }
-            }
-        }
-    }
-
-    private func closestDay(_ activities: [Activity]) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Seoul") ?? .current
-        return activities.first { calendar.isDateInToday($0.time) }?.day ?? activities.first?.day ?? ""
     }
 }
 
 private struct ScheduleRow: View {
     let item: Activity
+    var isCurrent = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(item.clock).monospacedDigit().foregroundStyle(.secondary)
+            Text(item.clock)
+                .monospacedDigit()
+                .foregroundStyle(isCurrent ? Color.accentColor : Color.secondary)
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
+                    .fontWeight(isCurrent ? .semibold : .regular)
+                    .foregroundStyle(isCurrent ? Color.accentColor : Color.primary)
+                    .accessibilityAddTraits(isCurrent ? .isSelected : [])
                 if let detail = item.detail {
                     Text(detail).font(.subheadline).foregroundStyle(.secondary)
                 }

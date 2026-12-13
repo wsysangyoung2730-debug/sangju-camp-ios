@@ -135,6 +135,7 @@ struct AttendanceSummary: View {
     let event: Activity
     @State private var confirm = false
     @State private var copied = false
+    @State private var sessionNote = ""
 
     var body: some View {
         List {
@@ -159,6 +160,17 @@ struct AttendanceSummary: View {
                             }
                         }
                     }
+                }
+                Section("회차 메모") {
+                    TextField("특이사항을 입력하세요", text: $sessionNote, axis: .vertical)
+                        .lineLimit(2...5)
+                    Button("메모 저장") {
+                        if store.update({ $0.setSessionNote(sessionNote, for: event.id) }) {
+                            sessionNote = store.camp?.sessionNotes?[event.id] ?? ""
+                        }
+                    }
+                    .disabled(sessionNote.trimmingCharacters(in: .whitespacesAndNewlines)
+                              == (camp.sessionNotes?[event.id] ?? ""))
                 }
                 Section("인원 보고") {
                     Text(camp.report(for: event))
@@ -187,5 +199,8 @@ struct AttendanceSummary: View {
             }
         }
         .navigationTitle("출결 집계")
+        .task(id: event.id) {
+            sessionNote = store.camp?.sessionNotes?[event.id] ?? ""
+        }
     }
 }
