@@ -95,7 +95,7 @@ struct CampTabs: View {
                 }
             }
             Tab("캠프 정보", systemImage: "calendar") {
-                NavigationStack { DataSettings() }
+                NavigationStack { CampInfoView() }
             }
         }
         .alert("변경을 저장하지 못했습니다", isPresented: Binding(
